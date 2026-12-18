@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 import os
 import secrets
+from typing import Optional
 
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Request
@@ -19,7 +22,7 @@ ALLOWED_MODELS = {
 }
 
 
-def authorize(authorization: str | None) -> None:
+def authorize(authorization: Optional[str]) -> None:
     if not GATEWAY_TOKEN:
         return
     expected = f"Bearer {GATEWAY_TOKEN}"
@@ -33,7 +36,7 @@ async def health():
 
 
 @app.get("/v1/models")
-async def models(authorization: str | None = Header(default=None)):
+async def models(authorization: Optional[str] = Header(default=None)):
     authorize(authorization)
     if PROVIDER == "ollama":
         url = f"{UPSTREAM_URL}/api/tags"
@@ -47,7 +50,7 @@ async def models(authorization: str | None = Header(default=None)):
 
 
 @app.post("/v1/chat/completions")
-async def chat(request: Request, authorization: str | None = Header(default=None)):
+async def chat(request: Request, authorization: Optional[str] = Header(default=None)):
     authorize(authorization)
     if request.headers.get("content-length"):
         try:
