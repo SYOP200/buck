@@ -1,0 +1,12 @@
+services:
+  buck-js:
+    build:
+      context: ..
+      dockerfile: deploy/js/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - MODEL_API_URL=${MODEL_API_URL:-}
+    read_only: true
+    tmpfs:
+      - /tmp
