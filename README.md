@@ -1,4 +1,10 @@
-# <img src="assets/buck.png" alt="" width="48" align="absmiddle"> buck
+<div align="center">
+
+![buck logo](assets/buck_banner.png)
+
+</div>
+
+# buck
 
 **buck** is an experimental, local-first CLI/TUI dashboard for orchestrating AI model backends and an extensible ecosystem of plugins and tools called **antlers**.
 
@@ -59,7 +65,9 @@ curl http://localhost:8080/health
 
 ## Safety
 
-Shell, filesystem, network, web search, and antler capabilities are not unrestricted in the foundation. Use explicit allowlists and isolated environments. Review the [Terms of Use](TERMS.md) and [capability policy](docs/capabilities.md) before use.
+The foundation is not "unsafe by default." Shell, filesystem, network, and antler capabilities are disabled unless explicitly configured. Operators should run powerful tools in isolated containers or dedicated machines and only grant access the task requires.
+
+Please use buck responsibly. Do not abuse access or target systems without authorization.
 
 ## Contributing
 
