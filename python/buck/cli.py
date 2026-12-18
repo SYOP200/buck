@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import ipaddress
+import socket
+import subprocess
+
 import typer
 from rich.console import Console
 from rich.panel import Panel
@@ -11,10 +15,74 @@ console = Console()
 
 
 @app.callback(invoke_without_command=True)
-def default(ctx: typer.Context) -> None:
+def default(
+    ctx: typer.Context,
+    ping_host: str = typer.Option(None, "--ping", help="Ping an authorized target"),
+    recon_host: str = typer.Option(None, "--recon", help="Passively recon an authorized target"),
+    health_url: str = typer.Option(None, "--health", help="Check a buck backend"),
+    chat_message: str = typer.Option(None, "--chat", help="Send a model chat message"),
+) -> None:
     """Run the buck terminal dashboard when no subcommand is supplied."""
+    selected = sum(value is not None for value in (ping_host, recon_host, health_url, chat_message))
+    if selected > 1:
+        raise typer.BadParameter("Choose one convenience option")
+    if ping_host:
+        ping(ping_host)
+        return
+    if recon_host:
+        recon(recon_host, True)
+        return
+    if health_url:
+        health(health_url)
+        return
+    if chat_message:
+        chat(chat_message)
+        return
     if ctx.invoked_subcommand is None:
         tui()
+
+
+def _host(value: str) -> str:
+    value = value.strip()
+    if not value or any(char.isspace() for char in value):
+        raise typer.BadParameter("Host cannot be empty or contain whitespace")
+    try:
+        ipaddress.ip_address(value)
+        return value
+    except ValueError:
+        if len(value) > 253 or ".." in value:
+            raise typer.BadParameter("Invalid host")
+        allowed = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-")
+        if any(char not in allowed for char in value):
+            raise typer.BadParameter("Invalid host")
+        return value
+
+
+@app.command()
+def ping(host: str, count: int = typer.Option(1, min=1, max=4), timeout: int = typer.Option(5, min=1, max=30)) -> None:
+    """Run a bounded ICMP ping for an authorized target."""
+    host = _host(host)
+    subprocess.run(["ping", "-c", str(count), "-W", str(timeout), host], check=False)
+
+
+@app.command()
+def recon(host: str, authorized: bool = typer.Option(False, "--authorized", help="Confirm authorization for this target")) -> None:
+    """Perform passive DNS and bounded TCP reachability recon."""
+    if not authorized:
+        raise typer.BadParameter("Pass --authorized only for targets you own or are permitted to test")
+    host = _host(host)
+    try:
+        addresses = sorted({item[4][0] for item in socket.getaddrinfo(host, None)})
+        console.print("[white]addresses[/white]", ", ".join(addresses))
+    except socket.gaierror as exc:
+        console.print(f"[red]DNS lookup failed:[/red] {exc}")
+        raise typer.Exit(1)
+    for port in (80, 443):
+        try:
+            with socket.create_connection((host, port), timeout=2):
+                console.print(f"[white]{port}/tcp[/white] reachable")
+        except OSError:
+            console.print(f"[dim]{port}/tcp not reachable[/dim]")
 
 
 @app.command()
