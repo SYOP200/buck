@@ -12,6 +12,12 @@ node --check backend/js/server.js
 git diff --check
 ```
 
+The repository Makefile runs the Python, gateway, Go, Node.js, and installer syntax checks:
+
+```sh
+make check
+```
+
 ## Pull requests
 
 - Describe the problem and approach.
