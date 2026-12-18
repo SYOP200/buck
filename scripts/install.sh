@@ -47,6 +47,26 @@ asset="buck-tui-${os}-${arch}"
 url="https://github.com/${REPO}/releases/latest/download/${asset}"
 tmp="${TMPDIR:-/tmp}/buck-tui.$$"
 if command -v curl >/dev/null 2>&1 && curl -fsSL "$url" -o "$tmp"; then
+  if ! curl -fsSL "${url}.sha256" -o "${tmp}.sha256"; then
+    printf 'Release checksum unavailable.\n' >&2
+    exit 1
+  fi
+  if ! python3 - "${tmp}" "${tmp}.sha256" "$asset" <<'PY'
+import hashlib
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+checksum_file = pathlib.Path(sys.argv[2]).read_text().split()
+expected = checksum_file[0].lower()
+actual = hashlib.sha256(path.read_bytes()).hexdigest()
+if actual != expected:
+    raise SystemExit("Checksum verification failed")
+PY
+  then
+    printf 'Release checksum verification failed.\n' >&2
+    exit 1
+  fi
   chmod 755 "$tmp"
   mv "$tmp" "$PREFIX/bin/bck"
   ln -sf bck "$PREFIX/bin/buck-tui"
