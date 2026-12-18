@@ -35,10 +35,18 @@ This repository is an early foundation. The Python client, Go TUI/CLI, and Node.
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ./python
-buck-agent --help
+buck-tui --help
 ```
 
-### Go dashboard
+### `bck` dashboard
+
+When installed by the installer or Python package:
+
+```sh
+bck
+```
+
+To run the Go source directly:
 
 ```sh
 cd cli/go

@@ -6,7 +6,7 @@ Install the Python package:
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -e ./python
-buck-agent --help
+buck-tui --help
 ```
 
 Start a backend and configure a compatible model API:
@@ -21,7 +21,7 @@ Check it:
 
 ```sh
 curl http://localhost:8080/health
-buck-agent health
+bck health
 ```
 
 Use `TERMS.md` and review [capabilities](capabilities.md) before enabling antlers (plugins or tools).
