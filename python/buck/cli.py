@@ -28,7 +28,7 @@ def default(
     if selected > 1:
         raise typer.BadParameter("Choose one convenience option")
     if ping_host:
-        ping(ping_host)
+        ping(ping_host, 1, 5)
         return
     if recon_host:
         recon(recon_host, True)
