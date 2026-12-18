@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>buck-tui</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #0b0b0b; color: #fff; font: 16px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    main { width: min(760px, calc(100% - 40px)); margin: 10vh auto; }
+    pre { margin: 0 0 24px; font-size: clamp(8px, 1.8vw, 14px); line-height: 1; }
+    code, pre.command { border: 1px solid #333; background: #111; padding: 14px; display: block; overflow-x: auto; }
+    a { color: #fff; }
+    .platforms { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 24px; }
+    .platforms a { border: 1px solid #333; padding: 12px; text-decoration: none; }
+    .platforms a:hover { background: #fff; color: #000; }
+  </style>
+</head>
+<body>
+  <main>
+    <pre>██████╗ ██╗   ██╗ ██████╗██╗  ██╗
+██╔══██╗██║   ██║██╔════╝██║ ██╔╝
+██████╔╝██║   ██║██║     █████╔╝
+██╔══██╗██║   ██║██║     ██╔═██╗
+██████╔╝╚██████╔╝╚██████╗██║  ██╗
+╚═════╝  ╚═════╝  ╚═════╝╚═╝  ╚═╝</pre>
+    <h1>buck-tui</h1>
+    <p>A local-first terminal dashboard for buck. Install from the universal script:</p>
+    <pre class="command">curl -fsSL https://buck.syop200.com/install.sh | sh</pre>
+    <p>Then launch:</p>
+    <pre class="command">bck</pre>
+    <div class="platforms">
+      <a href="https://raw.githubusercontent.com/SYOP200/buck/main/install.sh">Unix</a>
+      <a href="https://raw.githubusercontent.com/SYOP200/buck/main/install-macos.sh">macOS</a>
+      <a href="https://raw.githubusercontent.com/SYOP200/buck/main/install-linux.sh">Linux</a>
+      <a href="https://raw.githubusercontent.com/SYOP200/buck/main/install-windows.ps1">Windows</a>
+    </div>
+    <h2>Linux</h2>
+    <p>Debian/Ubuntu: <code>curl -fsSL https://buck.syop200.com/install.sh | sh</code></p>
+    <p>Arch: <code>curl -fsSL https://buck.syop200.com/install.sh | sh</code></p>
+    <p>Fedora: <code>curl -fsSL https://buck.syop200.com/install.sh | sh</code></p>
+    <p><a href="https://github.com/SYOP200/buck/blob/main/TERMS.md">Terms of Use</a></p>
+  </main>
+</body>
+</html>
