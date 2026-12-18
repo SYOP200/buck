@@ -6,7 +6,10 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
+
+concurrency:
+  group: changelog
+  cancel-in-progress: false
 
 jobs:
   summarize:
@@ -15,64 +18,64 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Build changelog summary
-        id: summary
+      - name: Update changelog
         shell: bash
         run: |
-          previous_tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
-          if [ -n "$previous_tag" ]; then
-            range="${previous_tag}..HEAD"
-          else
-            range="HEAD~20..HEAD"
-          fi
-
           python3 - <<'PY'
           import subprocess
           from datetime import datetime, timezone
           from pathlib import Path
 
-          previous_tag = subprocess.run(
+          def git(*args):
+              return subprocess.run(
+                  ["git", *args],
+                  capture_output=True,
+                  text=True,
+                  check=True,
+              ).stdout.strip()
+
+          tag = subprocess.run(
               ["git", "describe", "--tags", "--abbrev=0"],
               capture_output=True,
               text=True,
           ).stdout.strip()
-          if previous_tag:
-              commits = subprocess.run(
-                  ["git", "log", f"{previous_tag}..HEAD", "--pretty=format:- %s"],
-                  capture_output=True,
-                  text=True,
-                  check=True,
-              ).stdout
-          else:
-              commits = subprocess.run(
-                  ["git", "log", "HEAD~20..HEAD", "--pretty=format:- %s"],
-                  capture_output=True,
-                  text=True,
-                  check=True,
-              ).stdout
 
-          lines = [line for line in commits.splitlines() if line and not "Co-authored-by:" in line]
+          count = int(git("rev-list", "--count", "HEAD"))
+          if tag:
+              commits = git("log", f"{tag}..HEAD", "--pretty=format:- %s")
+          elif count > 20:
+              commits = git("log", "HEAD~20..HEAD", "--pretty=format:- %s")
+          else:
+              commits = git("log", "HEAD", "--pretty=format:- %s")
+
+          lines = [
+              line
+              for line in commits.splitlines()
+              if line and "Co-authored-by:" not in line
+              and "update changelog" not in line.lower()
+          ]
           bullets = "\n".join(lines[:30]) or "- No new commits in this range"
-          date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
           changelog = Path("CHANGELOG.md")
           existing = changelog.read_text() if changelog.exists() else "# Changelog\n"
-
+          date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
           section = f"## {date}\n\n{bullets}\n"
+
           marker = "## Next\n"
           if marker in existing:
               updated = existing.replace(marker, section + "\n" + marker, 1)
           else:
               updated = existing.rstrip() + "\n\n" + section + "\n"
           changelog.write_text(updated)
-          print(f"wrote changelog section for {len(lines)} commits")
           PY
-      - name: Create changelog pull request
-        uses: peter-evans/create-pull-request@v7
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: bot/changelog
-          delete-branch: true
-          title: "chore: update changelog"
-          commit-message: "chore: update changelog"
-          body: "Automated changelog summary for changes pushed to `main`."
-          add-paths: CHANGELOG.md
+
+          if git diff --quiet -- CHANGELOG.md; then
+            echo "No changelog update needed"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md
+          git commit -m "chore: update changelog [skip ci]"
+          git push origin HEAD:main
