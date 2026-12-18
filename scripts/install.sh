@@ -44,8 +44,28 @@ esac
 
 mkdir -p "$PREFIX/bin"
 asset="buck-tui-${os}-${arch}"
-url="https://github.com/${REPO}/releases/latest/download/${asset}"
 tmp="${TMPDIR:-/tmp}/buck-tui.$$"
+release_api="https://api.github.com/repos/${REPO}/releases/latest"
+asset_url=
+if command -v curl >/dev/null 2>&1; then
+  release_json="${TMPDIR:-/tmp}/buck-release.$$"
+  if curl -fsSL -H "Accept: application/vnd.github+json" "$release_api" -o "$release_json" && command -v python3 >/dev/null 2>&1; then
+    asset_url="$(python3 - "$release_json" "$asset" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as handle:
+    release = json.load(handle)
+name = sys.argv[2]
+for item in release.get("assets", []):
+    if item.get("name") == name:
+        print(item["browser_download_url"])
+        break
+PY
+)"
+  fi
+fi
+url="${asset_url:-https://github.com/${REPO}/releases/latest/download/${asset}}"
 if command -v curl >/dev/null 2>&1 && curl -fsSL "$url" -o "$tmp"; then
   if ! curl -fsSL "${url}.sha256" -o "${tmp}.sha256"; then
     printf 'Release checksum unavailable.\n' >&2
