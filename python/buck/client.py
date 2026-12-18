@@ -7,6 +7,8 @@ import httpx
 
 class AgentClient:
     def __init__(self, base_url: str, timeout: float = 30.0) -> None:
+        if not base_url or "://" not in base_url:
+            raise ValueError("base_url must include an http or https scheme")
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
 
