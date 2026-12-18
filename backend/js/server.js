@@ -6,7 +6,7 @@ app.use(express.json({ limit: "1mb" }));
 const upstreamUrl = process.env.MODEL_API_URL;
 
 app.get("/health", (_req, res) => {
-  res.json({ ok: true, service: "buck-js", modelConfigured: Boolean(upstreamUrl) });
+  res.json({ ok: true, service: "buck-js", modelConfigured: Boolean(upstreamUrl), providerConfigured: Boolean(upstreamUrl) });
 });
 
 app.post("/chat", async (req, res) => {
@@ -14,6 +14,9 @@ app.post("/chat", async (req, res) => {
     return res.status(503).json({
       error: "MODEL_API_URL is not configured",
     });
+  }
+  if (typeof req.body?.message !== "string" || !req.body.message.trim()) {
+    return res.status(400).json({ error: "message must be a non-empty string" });
   }
 
   try {
