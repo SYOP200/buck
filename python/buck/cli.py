@@ -4,6 +4,9 @@ import ipaddress
 import os
 import socket
 import subprocess
+import json
+from datetime import datetime, timezone
+from pathlib import Path
 
 import typer
 from rich.console import Console
@@ -13,6 +16,15 @@ from buck.client import AgentClient
 
 app = typer.Typer(help="buck TUI and CLI", no_args_is_help=False)
 console = Console()
+
+
+def append_session(role: str, content: str) -> None:
+    root = Path(os.getenv("BUCK_SESSION_DIR", str(Path.home() / ".buck" / "sessions")))
+    root.mkdir(parents=True, exist_ok=True)
+    session = root / "default.jsonl"
+    record = {"timestamp": datetime.now(timezone.utc).isoformat(), "role": role, "content": content}
+    with session.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
 @app.callback(invoke_without_command=True)
@@ -101,7 +113,10 @@ def chat(message: str, url: str = "http://localhost:8080", model: str = "local-d
     """Send one message to the configured backend."""
     try:
         result = AgentClient(url).chat(message, model)
-        console.print(result.get("response", result))
+        response = result.get("response", result)
+        append_session("user", message)
+        append_session("assistant", str(response))
+        console.print(response)
     except Exception as exc:
         console.print(f"[red]Request failed:[/red] {exc}")
         raise typer.Exit(1)
@@ -126,7 +141,10 @@ def tui() -> None:
             url = os.getenv("BUCK_BACKEND_URL", "http://localhost:8080")
             try:
                 result = AgentClient(url).chat(prompt.strip(), os.getenv("BUCK_MODEL", "local-default"))
-                console.print(result.get("response", result))
+                response = result.get("response", result)
+                append_session("user", prompt.strip())
+                append_session("assistant", str(response))
+                console.print(response)
             except Exception as exc:
                 console.print(f"[dim]Model unavailable: {exc}[/dim]")
 
