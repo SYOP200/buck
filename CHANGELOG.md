@@ -22,6 +22,10 @@
 - fix: document deployment runbook 021
 - fix: document deployment runbook 020
 
+## 2026-12-18
+
+- No new commits in this range
+
 ## Next
 
 - Improve first-run model setup.
