@@ -1,6 +1,24 @@
 #!/usr/bin/env sh
 set -eu
 
+if [ "${BUCK_ACCEPT_TERMS:-}" != "yes" ]; then
+  cat <<'EOF' >&2
+By installing buck-tui you agree to the Terms of Use:
+  https://github.com/SYOP200/buck/blob/main/TERMS.md
+You must not use buck for illegal activities.
+SYOP200 and contributors are not responsible for damages or misuse.
+EOF
+  answer=
+  if [ -r /dev/tty ]; then
+    printf 'Type "I AGREE" to continue: ' > /dev/tty
+    IFS= read -r answer < /dev/tty || true
+  fi
+  if [ "$answer" != "I AGREE" ]; then
+    printf 'Installation cancelled. Set BUCK_ACCEPT_TERMS=yes for non-interactive installation after reviewing the terms.\n' >&2
+    exit 1
+  fi
+fi
+
 cat <<'EOF'
 ██████╗ ██╗   ██╗ ██████╗██╗  ██╗
 ██╔══██╗██║   ██║██╔════╝██║ ██╔╝

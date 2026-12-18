@@ -1,4 +1,13 @@
 $ErrorActionPreference = "Stop"
+
+if ($env:BUCK_ACCEPT_TERMS -ne "yes") {
+    Write-Host "Terms of Use: https://github.com/SYOP200/buck/blob/main/TERMS.md"
+    Write-Host "You must not use buck for illegal activities."
+    Write-Host "SYOP200 and contributors are not responsible for damages or misuse."
+    $Answer = Read-Host 'Type "I AGREE" to continue'
+    if ($Answer -ne "I AGREE") { throw "Installation cancelled. Review the terms and rerun." }
+}
+
 $Prefix = if ($env:BUCK_PREFIX) { $env:BUCK_PREFIX } else { Join-Path $env:LOCALAPPDATA "buck" }
 New-Item -ItemType Directory -Force -Path $Prefix | Out-Null
 
