@@ -19,3 +19,5 @@ git diff --check
 - Update directly related documentation.
 - Include platform/runtime notes for backend or TUI changes.
 
+Documentation-only changes belong on the dedicated `docs` branch. Product and code changes belong on `main` or `develop`.
+

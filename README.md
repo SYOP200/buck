@@ -8,7 +8,7 @@
 
 **buck** is an experimental, local-first CLI/TUI dashboard for orchestrating AI model backends and an extensible ecosystem of plugins and tools called **antlers**.
 
-> [Terms of Use](TERMS.md) · [Documentation](docs/) · [Getting Started](docs/getting-started.md) · [Architecture](docs/architecture.md) · [Capability Model](docs/capabilities.md)
+> [Terms of Use](TERMS.md) · [Documentation branch](https://github.com/SYOP200/buck/tree/docs/docs) · [Getting Started](https://github.com/SYOP200/buck/blob/docs/docs/getting-started.md) · [Architecture](https://github.com/SYOP200/buck/blob/docs/docs/architecture.md) · [Capability Model](https://github.com/SYOP200/buck/blob/docs/docs/capabilities.md)
 
 ## Status
 
@@ -22,10 +22,13 @@ This repository is an early foundation. The Python client, Go TUI/CLI, and Node.
 | [`cli/go/`](cli/go/) | Go CLI and Bubble Tea terminal dashboard |
 | [`backend/`](backend/) | Node.js, Go, and PHP backend adapters |
 | [`antlers/`](antlers/) | plugins and tools |
-| [`docs/`](docs/) | architecture and usage documentation |
+| [`scripts/`](scripts/) | platform installers |
+| [`examples/`](examples/) | small configuration and manifest examples |
 | [`deploy/`](deploy/) | container/deployment examples |
 | [`.github/`](.github/) | issue templates and automation |
 | [`.vscode/`](.vscode/) | recommended editor configuration |
+
+Documentation is maintained on the dedicated [`docs` branch](https://github.com/SYOP200/buck/tree/docs/docs), not in `main`.
 
 ## Quick start
 
