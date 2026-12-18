@@ -16,6 +16,10 @@ class ClientTests(unittest.TestCase):
 
         self.assertEqual(AgentClient("http://localhost:8080").health(), {"ok": True})
 
+    def test_url_must_include_scheme(self):
+        with self.assertRaises(ValueError):
+            AgentClient("localhost:8080")
+
 
 if __name__ == "__main__":
     unittest.main()
