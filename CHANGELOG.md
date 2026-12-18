@@ -26,6 +26,11 @@
 
 - No new commits in this range
 
+## 2026-12-18
+
+- Merge remote-tracking branch 'origin/main'
+- fix: resolve release binary and checksum URLs correctly
+
 ## Next
 
 - Improve first-run model setup.
