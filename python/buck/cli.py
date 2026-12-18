@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ipaddress
+import os
 import socket
 import subprocess
 
@@ -111,7 +112,7 @@ def tui() -> None:
     """Launch the interactive buck dashboard."""
     console.print(Panel.fit("buck", style="bold white"))
     console.print("[white]Models[/white]  [dim]configure BUCK_MODEL_API[/dim]")
-    console.print("[white]Antlers[/white] [dim]opt-in[/dim]")
+    console.print("[white]Authorized tools[/white] [dim]ping and bounded recon[/dim]")
     console.print("[white]Type 'quit' to exit[/white]")
     while True:
         try:
@@ -122,7 +123,12 @@ def tui() -> None:
         if prompt.strip().lower() in {"quit", "exit"}:
             return
         if prompt.strip():
-            console.print("[dim]Use 'buck chat MESSAGE' for one-shot requests.[/dim]")
+            url = os.getenv("BUCK_BACKEND_URL", "http://localhost:8080")
+            try:
+                result = AgentClient(url).chat(prompt.strip(), os.getenv("BUCK_MODEL", "local-default"))
+                console.print(result.get("response", result))
+            except Exception as exc:
+                console.print(f"[dim]Model unavailable: {exc}[/dim]")
 
 
 def main() -> None:
