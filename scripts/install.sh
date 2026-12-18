@@ -47,27 +47,36 @@ asset="buck-tui-${os}-${arch}"
 tmp="${TMPDIR:-/tmp}/buck-tui.$$"
 release_api="https://api.github.com/repos/${REPO}/releases/latest"
 asset_url=
+checksum_url=
 if command -v curl >/dev/null 2>&1; then
   release_json="${TMPDIR:-/tmp}/buck-release.$$"
   if curl -fsSL -H "Accept: application/vnd.github+json" "$release_api" -o "$release_json" && command -v python3 >/dev/null 2>&1; then
-    asset_url="$(python3 - "$release_json" "$asset" <<'PY'
+    urls="$(python3 - "$release_json" "$asset" <<'PY'
 import json
 import sys
 
 with open(sys.argv[1], encoding="utf-8") as handle:
     release = json.load(handle)
 name = sys.argv[2]
+asset_url = ""
+checksum_url = ""
 for item in release.get("assets", []):
     if item.get("name") == name:
-        print(item["browser_download_url"])
-        break
+        asset_url = item["browser_download_url"]
+    if item.get("name") == name + ".sha256":
+        checksum_url = item["browser_download_url"]
+print(asset_url)
+print(checksum_url)
 PY
 )"
+    asset_url="$(printf '%s\n' "$urls" | sed -n '1p')"
+    checksum_url="$(printf '%s\n' "$urls" | sed -n '2p')"
   fi
 fi
 url="${asset_url:-https://github.com/${REPO}/releases/latest/download/${asset}}"
 if command -v curl >/dev/null 2>&1 && curl -fsSL "$url" -o "$tmp"; then
-  if ! curl -fsSL "${url}.sha256" -o "${tmp}.sha256"; then
+  if [ -z "$checksum_url" ]; then checksum_url="https://github.com/${REPO}/releases/latest/download/${asset}.sha256"; fi
+  if ! curl -fsSL "$checksum_url" -o "${tmp}.sha256"; then
     printf 'Release checksum unavailable.\n' >&2
     exit 1
   fi
