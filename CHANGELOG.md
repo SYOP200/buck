@@ -31,6 +31,11 @@
 - Merge remote-tracking branch 'origin/main'
 - fix: resolve release binary and checksum URLs correctly
 
+## 2026-12-18
+
+- Merge remote-tracking branch 'origin/main'
+- fix: make Windows installer use latest verified release
+
 ## Next
 
 - Improve first-run model setup.
