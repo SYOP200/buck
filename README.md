@@ -1,6 +1,6 @@
 # buck
 
-![buck logo](assets/buck.png)
+![buck logo](assets/buck_banner.png)
 
 buck is an experimental CLI/TUI dashboard for orchestrating local or remote AI model backends.
 It is designed to be packaged as Python distributions while keeping optional Go, Node.js, and PHP
