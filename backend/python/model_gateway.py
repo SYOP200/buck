@@ -1,13 +1,30 @@
 import os
+import secrets
 
 import httpx
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 app = FastAPI(title="buck model gateway")
 UPSTREAM_URL = os.getenv("BUCK_MODEL_API", "http://127.0.0.1:11434").rstrip("/")
 PROVIDER = os.getenv("BUCK_MODEL_PROVIDER", "ollama").lower()
+if PROVIDER not in {"ollama", "openai-compatible"}:
+    raise RuntimeError("BUCK_MODEL_PROVIDER must be ollama or openai-compatible")
 MODEL = os.getenv("BUCK_MODEL", "qwen")
+GATEWAY_TOKEN = os.getenv("BUCK_GATEWAY_TOKEN")
+ALLOWED_MODELS = {
+    item.strip()
+    for item in os.getenv("BUCK_ALLOWED_MODELS", MODEL).split(",")
+    if item.strip()
+}
+
+
+def authorize(authorization: str | None) -> None:
+    if not GATEWAY_TOKEN:
+        return
+    expected = f"Bearer {GATEWAY_TOKEN}"
+    if not authorization or not secrets.compare_digest(authorization, expected):
+        raise HTTPException(status_code=401, detail="Unauthorized")
 
 
 @app.get("/health")
@@ -16,7 +33,8 @@ async def health():
 
 
 @app.get("/v1/models")
-async def models():
+async def models(authorization: str | None = Header(default=None)):
+    authorize(authorization)
     if PROVIDER == "ollama":
         url = f"{UPSTREAM_URL}/api/tags"
     else:
@@ -29,10 +47,21 @@ async def models():
 
 
 @app.post("/v1/chat/completions")
-async def chat(request: Request):
+async def chat(request: Request, authorization: str | None = Header(default=None)):
+    authorize(authorization)
+    if request.headers.get("content-length"):
+        try:
+            if int(request.headers["content-length"]) > 1_000_000:
+                raise HTTPException(status_code=413, detail="Request too large")
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid content-length")
     payload = await request.json()
     model = payload.get("model") or MODEL
+    if model not in ALLOWED_MODELS:
+        raise HTTPException(status_code=400, detail="Model is not allowed")
     messages = payload.get("messages", [])
+    if not isinstance(messages, list) or not messages:
+        raise HTTPException(status_code=400, detail="messages must be a non-empty list")
 
     if PROVIDER == "ollama":
         upstream = f"{UPSTREAM_URL}/api/chat"
