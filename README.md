@@ -1,11 +1,9 @@
-# buck
-
 <div align=center>
   
 ![buck logo](assets/buck_banner.png)
 </div>
 
-buck is an experimental CLI/TUI dashboard for orchestrating local or remote AI model backends.
+Buck is an experimental CLI/TUI dashboard for orchestrating local or remote AI model backends.
 It is designed to be packaged as Python distributions while keeping optional Go, Node.js, and PHP
 deployment components.
 
@@ -54,4 +52,7 @@ go run ./cmd/buck
 
 The foundation is not "unsafe by default." Shell, filesystem, network, and antler capabilities are
 disabled unless explicitly configured. Operators should run powerful tools in isolated containers
-or dedicated machines and only grant access the task requires.
+or on dedicated machines and only grant access the task requires.
+
+### Notes:
+Please don't do anything stupid; I know how power-hungry some people are. If you abuse this, that will prevent people like us from producing it.
