@@ -1,0 +1,7 @@
+{
+  "input": "/disable example",
+  "command": "/disable",
+  "arguments": [
+    "example"
+  ]
+}
