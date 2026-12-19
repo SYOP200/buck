@@ -1,0 +1,7 @@
+{
+  "input": "/web example",
+  "command": "/web",
+  "arguments": [
+    "example"
+  ]
+}
