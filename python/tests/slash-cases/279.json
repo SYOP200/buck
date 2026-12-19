@@ -1,0 +1,7 @@
+{
+  "input": "/quit example",
+  "command": "/quit",
+  "arguments": [
+    "example"
+  ]
+}
