@@ -1,0 +1,7 @@
+{
+  "input": "/provider example",
+  "command": "/provider",
+  "arguments": [
+    "example"
+  ]
+}
