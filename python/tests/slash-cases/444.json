@@ -1,0 +1,7 @@
+{
+  "input": "/resume example",
+  "command": "/resume",
+  "arguments": [
+    "example"
+  ]
+}
