@@ -7,15 +7,42 @@ import subprocess
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+import shlex
+import shutil
 
+from prompt_toolkit import PromptSession
+from prompt_toolkit.completion import Completer, Completion
+from prompt_toolkit.formatted_text import HTML
 import typer
 from rich.console import Console
 from rich.panel import Panel
+from rich.table import Table
 
 from buck.client import AgentClient
+from buck.slash import SLASH_COMMANDS, parse_slash
 
 app = typer.Typer(help="buck TUI and CLI", no_args_is_help=False)
 console = Console()
+
+
+class SlashCompleter(Completer):
+    def get_completions(self, document, complete_event):
+        text = document.text_before_cursor
+        if not text.startswith("/") or any(char.isspace() for char in text):
+            return
+        for command in SLASH_COMMANDS:
+            if command.name.startswith(text):
+                yield Completion(command.name, start_position=-len(text), display=command.name,
+                                 display_meta=command.description)
+
+
+def slash_help() -> None:
+    table = Table(title="Slash commands", show_header=True, header_style="bold")
+    table.add_column("Command")
+    table.add_column("Description")
+    for command in SLASH_COMMANDS:
+        table.add_row(command.name, command.description)
+    console.print(table)
 
 
 def append_session(role: str, content: str) -> None:
@@ -34,8 +61,12 @@ def default(
     recon_host: str = typer.Option(None, "--recon", help="Passively recon an authorized target"),
     health_url: str = typer.Option(None, "--health", help="Check a buck backend"),
     chat_message: str = typer.Option(None, "--chat", help="Send a model chat message"),
+    update: bool = typer.Option(False, "--update", help="Update buck from the latest release"),
 ) -> None:
     """Run the buck terminal dashboard when no subcommand is supplied."""
+    if update:
+        update_buck()
+        return
     selected = sum(value is not None for value in (ping_host, recon_host, health_url, chat_message))
     if selected > 1:
         raise typer.BadParameter("Choose one convenience option")
@@ -53,6 +84,36 @@ def default(
         return
     if ctx.invoked_subcommand is None:
         tui()
+
+
+@app.command()
+def update_buck() -> None:
+    """Update buck using the platform installer."""
+    if os.name == "nt":
+        console.print("Run the Windows installer again:")
+        console.print(r"  irm https://buck.syop200.com/install-windows.ps1 | iex")
+        return
+    script = "https://buck.syop200.com/install.sh"
+    console.print(f"Running {script}")
+    subprocess.run(["sh", "-c", f"curl -fsSL {script} | sh"], check=False)
+
+
+def download_model(model: str) -> None:
+    allowed = {
+        "qwen3:8b",
+        "qwen2.5-coder:7b",
+        "qwen2.5:7b",
+    }
+    if model not in allowed:
+        console.print("[red]Unsupported model profile[/red]")
+        console.print("Available: " + ", ".join(sorted(allowed)))
+        return
+    if not shutil.which("ollama"):
+        console.print("[red]Ollama not found[/red]")
+        console.print("Install Ollama, then run: ollama pull " + model)
+        return
+    console.print(f"[white]Downloading {model}[/white]")
+    subprocess.run(["ollama", "pull", model], check=False)
 
 
 def _host(value: str) -> str:
@@ -128,15 +189,50 @@ def tui() -> None:
     console.print(Panel.fit("buck", style="bold white"))
     console.print("[white]Models[/white]  [dim]configure BUCK_MODEL_API[/dim]")
     console.print("[white]Authorized tools[/white] [dim]ping and bounded recon[/dim]")
-    console.print("[white]Type 'quit' to exit[/white]")
+    console.print("[white]Type / for commands[/white]")
+    session = PromptSession(completer=SlashCompleter(), complete_while_typing=True)
     while True:
         try:
-            prompt = console.input("[bold white]buck›[/bold white] ")
+            prompt = session.prompt(HTML("<ansibrightwhite>buck› </ansibrightwhite>"))
         except (EOFError, KeyboardInterrupt):
             console.print()
             return
-        if prompt.strip().lower() in {"quit", "exit"}:
+        if prompt.strip().lower() in {"quit", "exit", "/quit"}:
             return
+        if prompt.strip().startswith("/"):
+            command, args = parse_slash(prompt)
+            if command in {"/help", "/"}:
+                slash_help()
+            elif command == "/models":
+                console.print("[white]Configured model[/white]", os.getenv("BUCK_MODEL", "local-default"))
+                console.print("[dim]Use /download to install an optional local model.[/dim]")
+            elif command == "/status":
+                console.print("[white]Backend[/white]", os.getenv("BUCK_BACKEND_URL", "http://localhost:8080"))
+                console.print("[white]Model[/white]", os.getenv("BUCK_MODEL", "local-default"))
+            elif command in {"/health", "/provider"}:
+                health(os.getenv("BUCK_BACKEND_URL", "http://localhost:8080"))
+            elif command == "/tools":
+                console.print("Tools: ping, recon")
+            elif command in {"/antlers", "/plugins"}:
+                console.print("No antlers are enabled.")
+            elif command == "/ping" and args:
+                ping(args[0], 1, 5)
+            elif command == "/recon" and args:
+                recon(args[0], True)
+            elif command == "/update":
+                update_buck()
+            elif command == "/clear":
+                console.clear()
+            elif command == "/terms":
+                terms = Path(__file__).resolve().parents[2] / "TERMS.md"
+                console.print(terms.read_text() if terms.exists() else "Terms of Use not found.")
+            elif command == "/download" and args:
+                download_model(args[0])
+            elif command == "/download":
+                console.print("Usage: /download MODEL")
+            else:
+                console.print(f"[dim]Slash command not handled in this build: {command}[/dim]")
+            continue
         if prompt.strip():
             url = os.getenv("BUCK_BACKEND_URL", "http://localhost:8080")
             try:

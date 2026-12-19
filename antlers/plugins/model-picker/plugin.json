@@ -1,0 +1,7 @@
+{
+  "name": "model-picker",
+  "version": "0.1.0",
+  "entrypoint": "plugin.py",
+  "permissions": ["read-model-config"],
+  "enabled": false
+}

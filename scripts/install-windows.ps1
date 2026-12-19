@@ -4,12 +4,38 @@ if ($env:BUCK_ACCEPT_TERMS -ne "yes") {
     Write-Host "Terms of Use: https://github.com/SYOP200/buck/blob/main/TERMS.md"
     Write-Host "You must not use buck for illegal activities."
     Write-Host "SYOP200 and contributors are not responsible for damages or misuse."
-    $Answer = Read-Host 'Type "I AGREE" to continue'
-    if ($Answer -ne "I AGREE") { throw "Installation cancelled. Review the terms and rerun." }
+    Add-Type -AssemblyName PresentationFramework
+    [xml]$Xaml = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="buck Terms of Use" SizeToContent="WidthAndHeight" WindowStartupLocation="CenterScreen">
+  <StackPanel Margin="20" Width="480">
+    <TextBlock FontSize="18" FontWeight="Bold" Margin="0,0,0,10">buck Terms of Use</TextBlock>
+    <TextBlock TextWrapping="Wrap">By installing buck-tui you agree not to use it for illegal activities. SYOP200 is not responsible for damages or misuse.</TextBlock>
+    <CheckBox Name="Accept" Margin="0,16,0,16">I have read and accept the Terms of Use</CheckBox>
+    <Button Name="Continue" IsEnabled="False" HorizontalAlignment="Right" Width="100">Continue</Button>
+  </StackPanel>
+</Window>
+"@
+    $Window = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $Xaml))
+    $Accept = $Window.FindName("Accept")
+    $Continue = $Window.FindName("Continue")
+    $Accept.Add_Checked({ $Continue.IsEnabled = $true })
+    $Accept.Add_Unchecked({ $Continue.IsEnabled = $false })
+    $Continue.Add_Click({ $Window.DialogResult = $true; $Window.Close() })
+    if ($Window.ShowDialog() -ne $true -or -not $Accept.IsChecked) { throw "Installation cancelled. Review the terms and rerun." }
 }
 
 $Prefix = if ($env:BUCK_PREFIX) { $env:BUCK_PREFIX } else { Join-Path $env:LOCALAPPDATA "buck" }
 New-Item -ItemType Directory -Force -Path $Prefix | Out-Null
+
+$DefaultModel = if ($env:BUCK_DEFAULT_MODEL) { $env:BUCK_DEFAULT_MODEL } else { "qwen3:8b" }
+if (Get-Command ollama -ErrorAction SilentlyContinue) {
+    Write-Host "Preparing local model $DefaultModel..."
+    ollama pull $DefaultModel
+} else {
+    Write-Host "Ollama was not found. buck can use a compatible local or remote model later."
+}
 
 Write-Host "buck-tui"
 $Repo = if ($env:BUCK_REPO) { $env:BUCK_REPO } else { "SYOP200/buck" }

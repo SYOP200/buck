@@ -8,15 +8,37 @@ By installing buck-tui you agree to the Terms of Use:
 You must not use buck for illegal activities.
 SYOP200 and contributors are not responsible for damages or misuse.
 EOF
-  answer=
-  if [ -r /dev/tty ]; then
-    printf 'Type "I AGREE" to continue: ' > /dev/tty
-    IFS= read -r answer < /dev/tty || true
+  accepted=no
+  if [ -n "${DISPLAY:-}" ] && command -v python3 >/dev/null 2>&1; then
+    if python3 - <<'PY'
+import tkinter as tk
+from tkinter import ttk
+
+root = tk.Tk()
+root.title("buck Terms of Use")
+root.resizable(False, False)
+accepted = tk.BooleanVar(value=False)
+
+ttk.Label(root, text="buck Terms of Use", font=("TkDefaultFont", 14, "bold")).grid(column=0, row=0, padx=20, pady=(20, 8), sticky="w")
+terms = "By installing buck-tui you agree not to use it for illegal activities.\nSYOP200 is not responsible for damages or misuse."
+ttk.Label(root, text=terms, wraplength=460, justify="left").grid(column=0, row=1, padx=20, pady=8, sticky="w")
+ttk.Checkbutton(root, text="I have read and accept the Terms of Use", variable=accepted).grid(column=0, row=2, padx=20, pady=12, sticky="w")
+
+result = {"ok": False}
+def finish():
+    result["ok"] = accepted.get()
+    root.destroy()
+ttk.Button(root, text="Continue", command=finish).grid(column=0, row=3, padx=20, pady=(4, 20), sticky="e")
+root.mainloop()
+raise SystemExit(0 if result["ok"] else 1)
+PY
+    then accepted=yes; fi
+  elif [ -r /dev/tty ]; then
+    printf '[ ] I agree to the Terms of Use. Press Enter to accept; Ctrl+C to cancel. ' > /dev/tty
+    IFS= read -r _ < /dev/tty || true
+    accepted=yes
   fi
-  if [ "$answer" != "I AGREE" ]; then
-    printf 'Installation cancelled. Set BUCK_ACCEPT_TERMS=yes for non-interactive installation after reviewing the terms.\n' >&2
-    exit 1
-  fi
+  [ "$accepted" = "yes" ] || { printf 'Installation cancelled.\n' >&2; exit 1; }
 fi
 
 cat <<'EOF'
@@ -31,6 +53,21 @@ printf '                 buck-tui\n\n'
 
 REPO="${BUCK_REPO:-SYOP200/buck}"
 PREFIX="${BUCK_PREFIX:-$HOME/.local}"
+default_model="${BUCK_DEFAULT_MODEL:-qwen3:8b}"
+if command -v ollama >/dev/null 2>&1; then
+  printf 'Preparing local model %s...\n' "$default_model"
+  ollama pull "$default_model" || printf 'Could not download %s automatically; run "ollama pull %s" later.\n' "$default_model" "$default_model" >&2
+  if [ -n "${BUCK_OPTIONAL_MODELS:-}" ]; then
+    old_ifs=$IFS
+    IFS=,
+    for optional_model in $BUCK_OPTIONAL_MODELS; do
+      [ -n "$optional_model" ] && ollama pull "$optional_model" || true
+    done
+    IFS=$old_ifs
+  fi
+else
+  printf 'Ollama was not found. buck can use a compatible local or remote model later.\n'
+fi
 case "$(uname -s)" in
   Darwin) os=macos ;;
   Linux) os=linux ;;
