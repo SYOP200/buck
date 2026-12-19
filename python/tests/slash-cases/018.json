@@ -1,0 +1,7 @@
+{
+  "input": "/recon target.example",
+  "command": "/recon",
+  "arguments": [
+    "target.example"
+  ]
+}
