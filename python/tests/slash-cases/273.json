@@ -1,0 +1,7 @@
+{
+  "input": "/env example",
+  "command": "/env",
+  "arguments": [
+    "example"
+  ]
+}
