@@ -1,0 +1,7 @@
+{
+  "input": "/history example",
+  "command": "/history",
+  "arguments": [
+    "example"
+  ]
+}
