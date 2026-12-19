@@ -1,0 +1,7 @@
+{
+  "input": "/search example",
+  "command": "/search",
+  "arguments": [
+    "example"
+  ]
+}
