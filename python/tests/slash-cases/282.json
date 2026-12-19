@@ -1,0 +1,7 @@
+{
+  "input": "/health example",
+  "command": "/health",
+  "arguments": [
+    "example"
+  ]
+}
