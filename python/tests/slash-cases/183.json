@@ -1,0 +1,7 @@
+{
+  "input": "/update example",
+  "command": "/update",
+  "arguments": [
+    "example"
+  ]
+}
