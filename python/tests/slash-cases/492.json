@@ -1,0 +1,7 @@
+{
+  "input": "/download example",
+  "command": "/download",
+  "arguments": [
+    "example"
+  ]
+}
