@@ -1,0 +1,7 @@
+{
+  "input": "/files example",
+  "command": "/files",
+  "arguments": [
+    "example"
+  ]
+}
