@@ -1,0 +1,7 @@
+{
+  "input": "/model example",
+  "command": "/model",
+  "arguments": [
+    "example"
+  ]
+}
