@@ -1,0 +1,7 @@
+{
+  "input": "/clear example",
+  "command": "/clear",
+  "arguments": [
+    "example"
+  ]
+}
