@@ -1,0 +1,7 @@
+{
+  "input": "/permissions example",
+  "command": "/permissions",
+  "arguments": [
+    "example"
+  ]
+}
