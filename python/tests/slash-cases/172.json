@@ -1,0 +1,7 @@
+{
+  "input": "/ping target.example",
+  "command": "/ping",
+  "arguments": [
+    "target.example"
+  ]
+}
