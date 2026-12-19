@@ -1,0 +1,7 @@
+{
+  "input": "/plugins example",
+  "command": "/plugins",
+  "arguments": [
+    "example"
+  ]
+}
