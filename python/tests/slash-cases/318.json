@@ -1,0 +1,7 @@
+{
+  "input": "/sessions example",
+  "command": "/sessions",
+  "arguments": [
+    "example"
+  ]
+}
