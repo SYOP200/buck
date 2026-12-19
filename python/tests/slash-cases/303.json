@@ -1,0 +1,7 @@
+{
+  "input": "/set example",
+  "command": "/set",
+  "arguments": [
+    "example"
+  ]
+}
