@@ -1,0 +1,7 @@
+{
+  "input": "/shell example",
+  "command": "/shell",
+  "arguments": [
+    "example"
+  ]
+}
