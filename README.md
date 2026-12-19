@@ -36,16 +36,33 @@ Start buck with:
 bck
 ```
 
+The first run opens the buck terminal dashboard. Type `/` to open the slash-command
+menu, then continue typing to filter commands. Press Enter to run the selected command.
+Use `/models`, `/download`, `/status`, `/health`, `/tools`, `/antlers`, `/update`, and
+`/quit` to get started.
+
 Useful commands:
 
 ```sh
 bck --help
+bck --update
 bck health
 bck chat "Hello"
 bck ping example.com
 ```
 
 Ping/recon features are limited to targets you own or have permission to test.
+
+To remove buck:
+
+```sh
+sh scripts/uninstall.sh
+```
+
+On macOS/Linux, the installer can prepare the default local Qwen profile when Ollama
+is installed. Optional profiles can be downloaded by setting `BUCK_OPTIONAL_MODELS`,
+or from the TUI with `/download <model>`. buck does not claim to alter upstream model
+policy; use only model artifacts and profiles you are authorized to obtain and run.
 
 ## From source
 
