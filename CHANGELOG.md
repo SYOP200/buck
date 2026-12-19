@@ -36,6 +36,39 @@
 - Merge remote-tracking branch 'origin/main'
 - fix: make Windows installer use latest verified release
 
+## 2026-12-19
+
+- docs: explain buck startup slash commands and uninstall
+- test: add slash corpus case 500
+- test: add slash corpus case 499
+- test: add slash corpus case 498
+- test: add slash corpus case 497
+- test: add slash corpus case 496
+- test: add slash corpus case 495
+- test: add slash corpus case 494
+- test: add slash corpus case 493
+- test: add slash corpus case 492
+- test: add slash corpus case 491
+- test: add slash corpus case 490
+- test: add slash corpus case 489
+- test: add slash corpus case 488
+- test: add slash corpus case 487
+- test: add slash corpus case 486
+- test: add slash corpus case 485
+- test: add slash corpus case 484
+- test: add slash corpus case 483
+- test: add slash corpus case 482
+- test: add slash corpus case 481
+- test: add slash corpus case 480
+- test: add slash corpus case 479
+- test: add slash corpus case 478
+- test: add slash corpus case 477
+- test: add slash corpus case 476
+- test: add slash corpus case 475
+- test: add slash corpus case 474
+- test: add slash corpus case 473
+- test: add slash corpus case 472
+
 ## Next
 
 - Improve first-run model setup.
