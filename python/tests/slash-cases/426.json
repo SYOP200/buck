@@ -1,0 +1,7 @@
+{
+  "input": "/config example",
+  "command": "/config",
+  "arguments": [
+    "example"
+  ]
+}
