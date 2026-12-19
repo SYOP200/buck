@@ -1,0 +1,7 @@
+{
+  "input": "/status example",
+  "command": "/status",
+  "arguments": [
+    "example"
+  ]
+}
