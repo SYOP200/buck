@@ -1,0 +1,7 @@
+{
+  "input": "/antlers example",
+  "command": "/antlers",
+  "arguments": [
+    "example"
+  ]
+}
