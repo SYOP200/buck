@@ -1,0 +1,7 @@
+{
+  "input": "/help example",
+  "command": "/help",
+  "arguments": [
+    "example"
+  ]
+}
