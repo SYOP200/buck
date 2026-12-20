@@ -20,6 +20,8 @@ from rich.table import Table
 
 from buck.client import AgentClient
 from buck.slash import SLASH_COMMANDS, parse_slash
+from buck.models import available_models
+from buck.antlers import discover_antlers
 
 app = typer.Typer(help="buck TUI and CLI", no_args_is_help=False)
 console = Console()
@@ -204,8 +206,9 @@ def tui() -> None:
             if command in {"/help", "/"}:
                 slash_help()
             elif command == "/models":
-                console.print("[white]Configured model[/white]", os.getenv("BUCK_MODEL", "local-default"))
-                console.print("[dim]Use /download to install an optional local model.[/dim]")
+                for profile in available_models():
+                    marker = "*" if profile["default"] else "-"
+                    console.print(f"{marker} {profile['id']}  {profile['name']}")
             elif command == "/status":
                 console.print("[white]Backend[/white]", os.getenv("BUCK_BACKEND_URL", "http://localhost:8080"))
                 console.print("[white]Model[/white]", os.getenv("BUCK_MODEL", "local-default"))
@@ -214,7 +217,13 @@ def tui() -> None:
             elif command == "/tools":
                 console.print("Tools: ping, recon")
             elif command in {"/antlers", "/plugins"}:
-                console.print("No antlers are enabled.")
+                root = Path(__file__).resolve().parents[2] / "antlers" / "plugins"
+                found = list(discover_antlers(root)) if root.exists() else []
+                if found:
+                    for antler in found:
+                        console.print(f"{antler['name']} ({'enabled' if antler.get('enabled') else 'disabled'})")
+                else:
+                    console.print("No antlers found.")
             elif command == "/ping" and args:
                 ping(args[0], 1, 5)
             elif command == "/recon" and args:
