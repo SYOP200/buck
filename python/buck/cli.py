@@ -224,6 +224,19 @@ def tui() -> None:
                         console.print(f"{antler['name']} ({'enabled' if antler.get('enabled') else 'disabled'})")
                 else:
                     console.print("No antlers found.")
+            elif command in {"/sessions", "/history"}:
+                root = Path(os.getenv("BUCK_SESSION_DIR", str(Path.home() / ".buck" / "sessions")))
+                if root.exists():
+                    console.print("\n".join(sorted(path.name for path in root.glob("*"))))
+                else:
+                    console.print("No saved sessions.")
+            elif command == "/resume" and args:
+                root = Path(os.getenv("BUCK_SESSION_DIR", str(Path.home() / ".buck" / "sessions")))
+                session_file = root / args[0]
+                if session_file.exists():
+                    console.print(session_file.read_text())
+                else:
+                    console.print("Session not found.")
             elif command == "/ping" and args:
                 ping(args[0], 1, 5)
             elif command == "/recon" and args:

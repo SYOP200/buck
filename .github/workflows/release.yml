@@ -6,6 +6,8 @@ on:
 
 permissions:
   contents: write
+  attestations: write
+  id-token: write
 
 jobs:
   build:
@@ -60,5 +62,11 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: |
+            cli/go/${{ matrix.asset }}
+            cli/go/${{ matrix.asset }}.sha256
+      - uses: actions/attest-build-provenance@v2
+        if: ${{ !startsWith(matrix.asset, 'buck-tui-windows') }}
+        with:
+          subject-path: |
             cli/go/${{ matrix.asset }}
             cli/go/${{ matrix.asset }}.sha256
