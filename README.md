@@ -7,6 +7,10 @@
 buck is a local-first terminal dashboard for running AI model backends and organizing
 plugins and tools (called antlers).
 
+>[!WARNING]
+> Buck is currently in development and is not verified or tested <br>
+> Use at your own risk
+
 - [Terms of Use](TERMS.md)
 - [Documentation](https://github.com/SYOP200/buck/tree/docs/docs)
 - [Getting started](https://github.com/SYOP200/buck/blob/docs/docs/getting-started.md)
