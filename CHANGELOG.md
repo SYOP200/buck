@@ -77,6 +77,10 @@
 
 - No new commits in this range
 
+## 2026-12-20
+
+- Update README with development warning
+
 ## Next
 
 - Improve first-run model setup.
