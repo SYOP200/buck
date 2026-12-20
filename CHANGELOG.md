@@ -69,6 +69,10 @@
 - test: add slash corpus case 473
 - test: add slash corpus case 472
 
+## 2026-12-20
+
+- No new commits in this range
+
 ## Next
 
 - Improve first-run model setup.
