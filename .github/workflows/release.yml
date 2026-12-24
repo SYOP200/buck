@@ -64,7 +64,7 @@ jobs:
           files: |
             cli/go/${{ matrix.asset }}
             cli/go/${{ matrix.asset }}.sha256
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         if: ${{ !startsWith(matrix.asset, 'buck-tui-windows') }}
         with:
           subject-path: |
