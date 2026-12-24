@@ -93,6 +93,15 @@
 - chore(deps): Bump actions/setup-python from 5 to 7
 - chore(deps): Bump actions/attest-build-provenance from 2 to 4
 
+## 2026-12-24
+
+- Merge pull request #2 from SYOP200/dependabot/github_actions/softprops/action-gh-release-3
+- Merge pull request #4 from SYOP200/dependabot/github_actions/actions/attest-build-provenance-4
+- Merge pull request #5 from SYOP200/dependabot/github_actions/actions/setup-python-7
+- chore(deps): Bump actions/setup-python from 5 to 7
+- chore(deps): Bump actions/attest-build-provenance from 2 to 4
+- chore(deps): Bump softprops/action-gh-release from 2 to 3
+
 ## Next
 
 - Improve first-run model setup.
