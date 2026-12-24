@@ -59,7 +59,7 @@ jobs:
           asset = "${{ matrix.asset }}"
           print(hashlib.sha256(Path(asset).read_bytes()).hexdigest(), asset)
           PY
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: |
             cli/go/${{ matrix.asset }}
