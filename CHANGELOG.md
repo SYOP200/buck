@@ -81,6 +81,11 @@
 
 - Update README with development warning
 
+## 2026-12-24
+
+- Merge pull request #5 from SYOP200/dependabot/github_actions/actions/setup-python-7
+- chore(deps): Bump actions/setup-python from 5 to 7
+
 ## Next
 
 - Improve first-run model setup.
